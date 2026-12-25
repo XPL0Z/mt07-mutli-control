@@ -1,0 +1,10 @@
+{
+  "name": "Plaque MT-07",
+  "short_name": "Plaque",
+  "lang": "fr",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#161413",
+  "theme_color": "#161413",
+  "icons": [{ "src": "/icon.png", "sizes": "512x512", "type": "image/png" }]
+}
