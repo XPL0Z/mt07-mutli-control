@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commandes moto complètes</title>
+<meta name="claude:search" content="Aperçu interactif d'une télécommande de moto pour téléphone fixé au guidon : plaque rabattable, clignotants, warnings, klaxon, appel de phare, feu stop, coupe-circuit, démarreur et sortie 12 V. Grandes touches sur fond noir qui prennent la couleur du voyant quand elles sont actives. On peut simuler le contact, le frein, un blocage ou une coupure WiFi. Maquette, tableau de bord, ESP32.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@500..700&display=swap">
+<style>
+:root{--black:#161413;--tile:#35302e;--white:#fff;--red:#ff4a2b;--amber:#ffb01f;--grey:#cfc8c5}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--grey);color:var(--black);font:500 16px/1.45 Saira,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#app{height:100%;min-height:540px;container-type:size;background:var(--black);color:var(--white);overflow:hidden}
+#app.jam{animation:alarm 1s steps(1) infinite}
+@keyframes alarm{0%{background:var(--red);color:var(--black)}50%{background:var(--black);color:var(--white)}}
+.grid{height:100%;display:grid;gap:8px;padding:10px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto 1.5fr 1.15fr 1.25fr 1fr 1.15fr;
+ grid-template-areas:"st st st st st st" "plaque plaque plaque plaque plaque plaque" "gauche gauche warn warn droite droite" "klaxon klaxon klaxon klaxon phare phare" "stop stop stop sortie sortie sortie" "coupe coupe coupe start start start"}
+.st{grid-area:st;padding:0 4px}
+#plaque{grid-area:plaque}#gauche{grid-area:gauche}#warn{grid-area:warn}#droite{grid-area:droite}#klaxon{grid-area:klaxon}#phare{grid-area:phare}#stop{grid-area:stop}#sortie{grid-area:sortie}#coupe{grid-area:coupe}#start{grid-area:start}
+.st h1{font-size:15px;font-weight:500;display:flex;flex-wrap:wrap;gap:0 14px;line-height:1.35}
+.st p{height:2.5em;font-size:17px;font-weight:700;line-height:1.25;overflow:hidden;margin-top:2px}
+.t{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px;border:3px solid var(--tile);border-radius:16px;background:var(--tile);color:var(--white);text-align:center;line-height:1.15}
+.t b{font-size:clamp(16px,5cqw,24px)}
+.t span{font-size:14px}
+.t svg{width:min(9cqw,5.6cqh);height:min(9cqw,5.6cqh);fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.t:hover{border-color:#8d8480}
+.t:active{transform:scale(.97)}
+.t:focus-visible,.sim button:focus-visible{outline:3px solid var(--white);outline-offset:2px}
+.t[aria-disabled=true]{background:none;border:3px dashed #8d8480;color:var(--grey);cursor:not-allowed;transform:none}
+.hold{touch-action:none}
+.on{color:var(--black);border-color:transparent}
+.on.amber{background:var(--amber);animation:turn 1s steps(1) infinite}
+.on.white{background:var(--white)}.on.red{background:var(--red)}
+@keyframes turn{0%{background:var(--amber);color:var(--black)}50%{background:var(--tile);color:var(--white)}}
+#plaque{border-radius:22px}
+#plaque b{font-size:min(13cqw,9cqh)}#plaque span{font-size:clamp(15px,4.4cqw,20px)}
+#plaque.vis{background:var(--white);color:var(--black);border-color:var(--white)}
+#plaque.hid{background:var(--black);color:var(--white);border-color:var(--white)}
+#plaque.jam b{font-size:min(11.4cqw,9cqh)}
+#plaque.jam{background:var(--white);color:var(--black);border-color:var(--black)}
+#start i{position:absolute;inset:auto 0 0 0;height:8px;background:var(--white);transform:scaleX(0);transform-origin:left}
+#start.arm i{transform:scaleX(1);transition:transform .6s linear}
+.ab{display:flex;gap:6px;margin-top:3px}
+.ab u{text-decoration:none;font-weight:700;font-size:17px;min-width:38px;padding:1px 0;border:2px solid currentColor;border-radius:8px}
+.ab u.sel{background:var(--white);color:var(--black);border-color:var(--white)}
+@container(min-aspect-ratio:1/1){
+ .grid{grid-template-rows:auto 1.25fr 1fr 1fr;grid-template-areas:"st st st st st st" "gauche plaque plaque plaque plaque droite" "klaxon klaxon warn phare stop stop" "coupe coupe sortie sortie start start"}
+ .st{display:flex;gap:16px;align-items:center;justify-content:space-between}.st h1{flex:none;max-width:45%}.st p{height:2.5em;font-size:15px;display:flex;align-items:center;margin:0}
+ .t b{font-size:clamp(15px,2.6cqw,24px)}.t svg{width:9cqh;height:9cqh}
+ #plaque b,#plaque.jam b{font-size:min(6.5cqw,13cqh)}#plaque span{font-size:15px}
+}
+.sim{padding:24px 20px 40px;max-width:600px}
+.sim h2{font-size:24px;line-height:1.15;margin-bottom:8px}
+.sim p{margin-bottom:12px}
+.sim div{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-bottom:18px}
+.sim button{min-height:52px;padding:6px 14px;border:3px solid var(--black);border-radius:14px;background:none;font-weight:700;text-align:left}
+.sim button:hover{background:#e2dcda}
+.sim button[aria-pressed=true]{background:var(--black);color:var(--white)}
+.sim button:focus-visible{outline-color:var(--black)}
+@media(orientation:landscape) and (max-height:500px){#app{min-height:300px}}
+@media(min-width:720px) and (min-height:600px){
+ body{display:flex;justify-content:center;align-items:center;gap:32px;padding:20px}
+ #app{flex:none;width:390px;height:min(800px,100%);border-radius:34px}.grid{padding:16px 12px 14px}
+ .sim{flex:0 1 300px;padding:0;max-height:100%;overflow:auto}
+}
+@media(prefers-reduced-motion:reduce){#app.jam{animation:none;background:var(--red);color:var(--black)}.on.amber{animation:none}#start.arm i{transition:none}}
+</style></head><body>
+<main id="app"><div class="grid">
+ <div class="st"><h1><span id="s-contact"></span><span id="s-coupe"></span><span id="s-frein"></span></h1><p id="msg" role="status"></p></div>
+ <button type="button" class="t" id="plaque"><b></b><span></span></button>
+ <button type="button" class="t amber" id="gauche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12L12 4V9H21V15H12V20Z"/></svg><b>Gauche</b></button>
+ <button type="button" class="t amber" id="warn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L22 20H2ZM12 10L16 17H8Z"/></svg><b>Warnings</b></button>
+ <button type="button" class="t amber" id="droite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12L12 4V9H3V15H12V20Z"/></svg><b>Droite</b></button>
+ <button type="button" class="t white hold" id="klaxon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10V14H8L16 19V5L8 10ZM19 9Q21 12 19 15"/></svg><b>Klaxon</b><span>Maintenir</span></button>
+ <button type="button" class="t white hold" id="phare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5Q22 5 22 12T13 19Q10 12 13 5ZM8 7H2M7 12H2M8 17H2"/></svg><b>Phare</b><span>Maintenir</span></button>
+ <button type="button" class="t red hold" id="stop"><b>Feu stop</b><span></span></button>
+ <button type="button" class="t" id="sortie"><b>Circuit 12 V</b><span class="ab"><u>A</u><u>B</u></span></button>
+ <button type="button" class="t red" id="coupe"><b>Coupe-circuit</b><span></span></button>
+ <button type="button" class="t white hold" id="start"><b>Démarreur</b><span></span><i></i></button>
+</div></main>
+<section class="sim">
+ <h2>Simuler la moto</h2>
+ <p>Cette partie ne sera pas dans l'app. Tout est simulé : aujourd'hui, seule la plaque est programmée. Les autres commandes sont prévues.</p>
+ <div>
+  <button type="button" id="x-contact" aria-pressed="true">Contact mis</button>
+  <button type="button" id="x-coupe" aria-pressed="false">Coupe-circuit du guidon sur arrêt</button>
+  <button type="button" id="x-frein" aria-pressed="false">Levier de frein serré</button>
+  <button type="button" id="x-block" aria-pressed="false">Plaque coincée</button>
+  <button type="button" id="x-hand">Déplacer la plaque à la main</button>
+  <button type="button" id="x-wifi" aria-pressed="false">Couper le WiFi</button>
+ </div>
+</section>
+<script>{
+const $=i=>document.getElementById(i),now=()=>performance.now();
+const bike={contact:true,coupe:false,frein:false},held={klaxon:false,phare:false,stop:false};
+let turn='',out='A',kill=false,wifi=true,starter='',armTimer=0,notice='',noticeUntil=0;
+const p={want:true,magnet:true,servo:true,state:'visible',blocked:false,since:0};
+const say=t=>{notice=t;noticeUntil=now()+3500;draw()};
+
+// Starter: refused unless the ignition is on and both kill switches are on "run"
+const refusal=()=>!bike.contact?'le contact est coupé':bike.coupe?'le coupe-circuit du guidon est sur arrêt':kill?'le coupe-circuit de l’app est sur arrêt':'';
+function plate(){
+ const t=now();
+ if(p.state==='moving'&&t-p.since>=1800){if(!p.blocked)p.magnet=p.want;p.state='arrived';p.since=t}
+ if(p.state!=='moving'){
+  if(p.magnet===p.want){p.state=p.want?'visible':'hidden';p.since=t}
+  else if(t-p.since>=2000){p.state='jammed';p.servo=false}
+ }
+}
+const moving=()=>p.state==='moving'||p.state==='arrived';
+let lastPress=-1e9;
+function pressPlate(){if(now()-lastPress<350)return;lastPress=now();p.want=moving()?!p.want:!p.magnet;p.servo=true;p.state='moving';p.since=now()}
+function release(){for(const k in held)held[k]=false;clearTimeout(armTimer);starter=''}
+
+const set=(e,t)=>{if(e.textContent!==t)e.textContent=t};
+const cls=(e,c,v)=>e.classList.toggle(c,v);
+function draw(){
+ const jam=p.state==='jammed'&&wifi,no=refusal();
+ cls($('app'),'jam',jam);
+ set($('s-contact'),wifi?(bike.contact?'Contact mis':'Contact coupé'):'Contact ?');
+ set($('s-coupe'),wifi?(bike.coupe||kill?'Moteur coupé':'Moteur autorisé'):'Moteur ?');
+ set($('s-frein'),wifi?(bike.frein?'Frein serré':'Frein relâché'):'Frein ?');
+ set($('msg'),!wifi?'Hors ligne. Rapproche-toi et vérifie le WiFi de la moto.'
+  :jam?'Plaque bloquée : '+(p.magnet?'elle est restée visible.':'elle n’est pas revenue.')+' Dégage-la, puis appuie.'
+  :now()<noticeUntil?notice:moving()?'Éloigne les doigts de la plaque.':'Tout est prêt.');
+ const q=$('plaque'),[b,s]=[q.querySelector('b'),q.querySelector('span')];
+ q.className='t '+(!wifi?'':jam?'jam':p.magnet?'vis':'hid');
+ set(b,!wifi?'Plaque':jam?'Plaque bloquée':moving()?(p.want?'Revient':'Se cache'):p.magnet?'Plaque visible':'Plaque cachée');
+ set(s,!wifi?'état inconnu':moving()?'Appuyer pour inverser':p.magnet?'Appuyer pour cacher':'Appuyer pour montrer');
+ for(const k of ['gauche','droite','warn']){const v=wifi&&(turn===k||turn==='warn');cls($(k),'on',v);$(k).setAttribute('aria-pressed',wifi&&turn===k)}
+ for(const k of ['klaxon','phare'])cls($(k),'on',held[k]);
+ cls($('stop'),'on',wifi&&(held.stop||bike.frein));set($('stop').querySelector('span'),bike.frein&&wifi?'Allumé par le frein':held.stop?'Allumé':'Maintenir');
+ cls($('coupe'),'on',wifi&&kill);$('coupe').setAttribute('aria-pressed',kill);
+ set($('coupe').querySelector('span'),!wifi?'état inconnu':kill?'Moteur coupé':'Appuyer pour couper');
+ $('sortie').querySelectorAll('u').forEach(u=>cls(u,'sel',wifi&&u.textContent===out));$('sortie').setAttribute('aria-label','Circuit 12 V, sortie '+out);
+ const d=$('start');cls(d,'on',starter==='run');cls(d,'arm',starter==='arm');
+ set(d.querySelector('span'),!wifi?'indisponible':no?'Refusé':starter==='run'?'Démarre…':'Maintenir');
+ for(const e of document.querySelectorAll('.t'))e.setAttribute('aria-disabled',!wifi||(e===d&&!!no));
+}
+const tap=(id,f)=>$(id).addEventListener('click',()=>{if(wifi){f();draw()}});
+tap('plaque',pressPlate);
+for(const k of ['gauche','droite','warn'])tap(k,()=>turn=turn===k?'':k);
+tap('sortie',()=>{out=out==='A'?'B':'A'});
+tap('coupe',()=>{kill=!kill;if(kill){clearTimeout(armTimer);starter=''}});
+function hold(id,down,up){
+ const e=$(id),go=()=>{if(wifi){down();draw()}},end=()=>{up();draw()};
+ e.addEventListener('pointerdown',v=>{if(v.button)return;try{e.setPointerCapture(v.pointerId)}catch{}go()});
+ for(const n of ['pointerup','pointercancel','lostpointercapture','blur'])e.addEventListener(n,end);
+ e.addEventListener('keydown',v=>{if((v.key===' '||v.key==='Enter')&&!v.repeat){v.preventDefault();go()}});
+ e.addEventListener('keyup',v=>{if(v.key===' '||v.key==='Enter')end()});
+ e.addEventListener('contextmenu',v=>v.preventDefault());
+}
+for(const k in held)hold(k,()=>held[k]=true,()=>held[k]=false);
+hold('start',()=>{const no=refusal();if(no)return say('Démarreur refusé : '+no+'.');starter='arm';clearTimeout(armTimer);armTimer=setTimeout(()=>{starter='run';draw()},600)},()=>{clearTimeout(armTimer);starter=''});
+addEventListener('visibilitychange',()=>{if(document.hidden){release();draw()}});
+
+const sw=(id,f)=>$(id).addEventListener('click',()=>{const v=$(id).getAttribute('aria-pressed')!=='true';$(id).setAttribute('aria-pressed',v);f(v);if(refusal()||!wifi){clearTimeout(armTimer);starter=''}draw()});
+sw('x-contact',v=>bike.contact=v);sw('x-coupe',v=>bike.coupe=v);sw('x-frein',v=>bike.frein=v);sw('x-block',v=>p.blocked=v);
+sw('x-wifi',v=>{wifi=!v;if(v)release()});
+$('x-hand').addEventListener('click',()=>{if(!moving()){p.magnet=!p.magnet;p.since=now()}draw()});
+setInterval(()=>{plate();draw()},100);draw();
+}</script>
+</body></html>
