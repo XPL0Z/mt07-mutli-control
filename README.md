@@ -139,6 +139,10 @@ loaded: use the mock server for it.
 
 Nothing in this section is implemented yet.
 
+`design/all-options-preview.html` is a simulated preview of the app with every
+planned control. Open it in a browser. `design/web-app-preview.html` shows the
+current app, with the plate only.
+
 ### Phone control
 
 - Possibly later: a React Native app over Bluetooth
