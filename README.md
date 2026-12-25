@@ -31,6 +31,9 @@ simulated ESP32, but nothing has been run on real hardware yet.
 
 ![Wiring diagram of the plate](docs/wiring/plate.svg)
 
+For a step-by-step assembly guide with drawings (in French), open
+`docs/wiring/plate-guide.html` in a browser.
+
 The diagram is generated from `docs/wiring/plate.yml` with
 [WireViz](https://github.com/wireviz/WireViz) and Graphviz:
 `wireviz -f s docs/wiring/plate.yml`. Only the servo wire colours come from the
