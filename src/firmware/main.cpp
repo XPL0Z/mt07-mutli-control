@@ -22,7 +22,7 @@ const char *stateName(PlateState state) {
     case PlateState::Moving: return "MOVING";
     case PlateState::Visible: return "VISIBLE";
     case PlateState::Hidden: return "HIDDEN";
-    case PlateState::Jammed: return "JAMMED (press the button to move back)";
+    case PlateState::Jammed: return "JAMMED (free the plate, then press the button)";
   }
   return "?";
 }

@@ -93,6 +93,7 @@ void test_hidden_state_recovers_and_servo_waits_for_a_press() {
   assertState(PlateState::Hidden, plate);
   TEST_ASSERT_FALSE(plate.servoEnabled());
   plate.toggle(now);
+  TEST_ASSERT_EQUAL_INT(110, plate.angle());
   TEST_ASSERT_TRUE(plate.servoEnabled());
   run(plate, MOVE_MS + 1, true);
   assertState(PlateState::Visible, plate);
@@ -131,8 +132,30 @@ void test_set_same_target_retries_after_a_jam() {
   assertState(PlateState::Jammed, plate);
   plate.setTarget(now, true);
   TEST_ASSERT_TRUE(plate.servoEnabled());
-  run(plate, 1, true);
+  run(plate, MOVE_MS + 1, true);
   assertState(PlateState::Visible, plate);
+}
+
+void test_press_after_desync_follows_the_sensor() {
+  PlateController plate = visiblePlate();
+  run(plate, 2001, false);  // moved by hand to hidden
+  plate.toggle(now);        // so the press must show the plate
+  TEST_ASSERT_TRUE(plate.targetVisible());
+  TEST_ASSERT_EQUAL_INT(110, plate.angle());
+  run(plate, MOVE_MS + 1, true);
+  assertState(PlateState::Visible, plate);
+}
+
+void test_press_after_failed_hide_retries_slowly() {
+  PlateController plate = visiblePlate();
+  plate.toggle(now);
+  run(plate, MOVE_MS + 2001, true);
+  assertState(PlateState::Jammed, plate);
+  plate.toggle(now);
+  TEST_ASSERT_FALSE(plate.targetVisible());
+  TEST_ASSERT_EQUAL_INT(20, plate.angle());
+  run(plate, MOVE_MS + 1, false);
+  assertState(PlateState::Hidden, plate);
 }
 
 void test_status_json() {
@@ -172,6 +195,8 @@ int main() {
   RUN_TEST(test_millis_overflow);
   RUN_TEST(test_set_target_is_idempotent);
   RUN_TEST(test_set_same_target_retries_after_a_jam);
+  RUN_TEST(test_press_after_desync_follows_the_sensor);
+  RUN_TEST(test_press_after_failed_hide_retries_slowly);
   RUN_TEST(test_status_json);
   RUN_TEST(test_button_bounces_count_once);
   RUN_TEST(test_button_held_at_startup_is_ignored);

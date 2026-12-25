@@ -24,21 +24,25 @@ class PlateController {
     startMove(now);
   }
 
-  // Also works during a move (it reverses) and after a jam (it retries).
+  // Reverses a move in progress. At rest, goes to the opposite of the position
+  // seen by the sensor, which may differ from the last request after a desync.
   void toggle(uint32_t now) {
-    targetVisible_ = !targetVisible_;
-    startMove(now);
+    setTarget(now, state_ == PlateState::Moving ? !targetVisible_ : !magnet_);
   }
 
-  // Asks for a given position. Repeating the current request does nothing, so
-  // a phone can safely send it twice; after a jam it switches the servo on again.
+  // Asks for a given position. Does nothing if the plate is already there or on
+  // its way, so a phone can safely send the same request twice.
   void setTarget(uint32_t now, bool visible) {
-    if (visible == targetVisible_ && servoEnabled_) return;
+    const bool moving = state_ == PlateState::Moving;
+    if (visible == targetVisible_ && (moving || visible == magnet_)) return;
+    // After a desync, start from the real position to avoid a sudden jump.
+    if (!moving) angle_ = magnet_ ? config_.visibleAngle : config_.hiddenAngle;
     targetVisible_ = visible;
     startMove(now);
   }
 
   void update(uint32_t now, bool magnetDetected) {
+    magnet_ = magnetDetected;
     const int target = targetVisible_ ? config_.visibleAngle : config_.hiddenAngle;
     if (angle_ != target) {
       if (now - steppedAt_ >= config_.stepDelayMs) {
@@ -80,6 +84,7 @@ class PlateController {
   PlateState state_ = PlateState::Moving;
   bool targetVisible_ = true;
   bool servoEnabled_ = true;
+  bool magnet_ = true;
   int angle_;
   uint32_t steppedAt_ = 0;
   uint32_t agreedAt_ = 0;
