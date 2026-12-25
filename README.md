@@ -7,10 +7,10 @@ road.
 ## Status
 
 - [x] Servo test: find the "visible" and "hidden" angles
-- [ ] Full firmware: button, LED, reed sensor, jam detection
+- [x] Full firmware: button, LED, reed sensor, jam detection
 - [ ] WiFi access point and web app at `plaque.local`
 
-Only the servo test exists so far. It compiles, but has not been run on real
+The plate logic is covered by unit tests, but nothing has been run on real
 hardware yet.
 
 ## Wiring
@@ -28,17 +28,42 @@ hardware yet.
 
 **Set the XL4015 to 6.0 V with a multimeter before connecting the servo.**
 
-The servo test only uses the servo. The other parts are for the full firmware.
+The servo test only uses the servo. The firmware uses all the parts.
 
 ## Build and upload
 
 Requires [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/index.html).
 
 ```sh
-pio run                # compile
-pio run -t upload      # flash the ESP32 over USB
-pio device monitor     # open the serial console (Ctrl+C to quit)
+pio run                              # compile the firmware
+pio run -e servo_test -t upload      # flash the servo test (do this first)
+pio run -e firmware -t upload        # flash the firmware
+pio device monitor                   # open the serial console (Ctrl+C to quit)
+pio test -e native                   # run the unit tests on the computer
 ```
+
+## Firmware
+
+**The angles in `src/firmware/config.h` (20 and 110) are placeholders.** The
+firmware moves the servo as soon as it starts, so find the real angles with the
+servo test and update that file before connecting the servo to the plate.
+
+- At power-up, the plate returns to the visible position. This first move runs
+  at full speed; the next ones are slow.
+- The button toggles the plate. A press during a move reverses it.
+- The reed sensor is closed when the magnet is in front of it, which means the
+  plate is visible.
+- If the sensor disagrees with the expected position for 2 seconds, the plate is
+  considered jammed and the servo signal is switched off.
+- As soon as the sensor agrees again, the LED goes back to normal by itself. The
+  servo stays off until the next press, which moves the plate to the other
+  position.
+
+| LED | Meaning |
+|---|---|
+| On | Hidden, confirmed by the sensor |
+| Off | Visible, or moving |
+| Blinking | Jammed |
 
 ## Servo test
 
@@ -63,5 +88,8 @@ reset, so write them down.
 
 `diagram.json` and `wokwi.toml` describe the circuit for the
 [Wokwi extension for VS Code](https://docs.wokwi.com/vscode/getting-started).
-Run `pio run` first, then start the simulator. A slide switch stands in for the
-reed sensor, and the 6 V supply is not simulated.
+Run `pio run` first, then start the simulator: it runs the firmware.
+
+Click the button to move the plate. A slide switch stands in for the reed
+sensor, so flip it by hand during each move, as the magnet would. Leave it
+alone to simulate a jam. The 6 V supply is not simulated.

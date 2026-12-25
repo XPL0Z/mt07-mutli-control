@@ -4,10 +4,7 @@
 #include <Arduino.h>
 #include <ESP32Servo.h>
 
-constexpr int SERVO_PIN = 18;
-constexpr int SERVO_FREQUENCY_HZ = 50;
-constexpr int PULSE_MIN_US = 500;   // 0 degrees
-constexpr int PULSE_MAX_US = 2500;  // 180 degrees
+#include "servo_config.h"
 
 constexpr int ANGLE_MIN = 0;
 constexpr int ANGLE_MAX = 180;
