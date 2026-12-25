@@ -1,5 +1,6 @@
 #include <Debouncer.h>
 #include <PlateController.h>
+#include <PlateStatus.h>
 #include <unity.h>
 
 constexpr PlateConfig CONFIG = {20, 110, 20, 2000};
@@ -113,6 +114,34 @@ void test_millis_overflow() {
   assertState(PlateState::Hidden, plate);
 }
 
+void test_set_target_is_idempotent() {
+  PlateController plate = visiblePlate();
+  plate.setTarget(now, true);
+  assertState(PlateState::Visible, plate);
+  plate.setTarget(now, false);
+  run(plate, 200, true);
+  plate.setTarget(now, false);
+  run(plate, MOVE_MS - 199, false);
+  assertState(PlateState::Hidden, plate);
+}
+
+void test_set_same_target_retries_after_a_jam() {
+  PlateController plate = visiblePlate();
+  run(plate, 2001, false);
+  assertState(PlateState::Jammed, plate);
+  plate.setTarget(now, true);
+  TEST_ASSERT_TRUE(plate.servoEnabled());
+  run(plate, 1, true);
+  assertState(PlateState::Visible, plate);
+}
+
+void test_status_json() {
+  char json[PLATE_JSON_SIZE];
+  plateStatusToJson({PlateState::Jammed, false, true, false}, json);
+  TEST_ASSERT_EQUAL_STRING(
+      "{\"state\":\"jammed\",\"targetVisible\":false,\"magnet\":true,\"servo\":false}", json);
+}
+
 void test_button_bounces_count_once() {
   Debouncer button(30);
   button.begin(0, false);
@@ -141,6 +170,9 @@ int main() {
   RUN_TEST(test_hidden_state_recovers_and_servo_waits_for_a_press);
   RUN_TEST(test_short_sensor_glitch_is_ignored);
   RUN_TEST(test_millis_overflow);
+  RUN_TEST(test_set_target_is_idempotent);
+  RUN_TEST(test_set_same_target_retries_after_a_jam);
+  RUN_TEST(test_status_json);
   RUN_TEST(test_button_bounces_count_once);
   RUN_TEST(test_button_held_at_startup_is_ignored);
   return UNITY_END();

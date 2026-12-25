@@ -30,6 +30,14 @@ class PlateController {
     startMove(now);
   }
 
+  // Asks for a given position. Repeating the current request does nothing, so
+  // a phone can safely send it twice; after a jam it switches the servo on again.
+  void setTarget(uint32_t now, bool visible) {
+    if (visible == targetVisible_ && servoEnabled_) return;
+    targetVisible_ = visible;
+    startMove(now);
+  }
+
   void update(uint32_t now, bool magnetDetected) {
     const int target = targetVisible_ ? config_.visibleAngle : config_.hiddenAngle;
     if (angle_ != target) {
@@ -53,6 +61,7 @@ class PlateController {
 
   PlateState state() const { return state_; }
   int angle() const { return angle_; }
+  bool targetVisible() const { return targetVisible_; }
 
   // The servo is released on a jam, so that it does not overheat by pushing. It
   // stays off until the next press, even if the state recovers, so that it never
