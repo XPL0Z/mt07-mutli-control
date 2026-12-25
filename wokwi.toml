@@ -1,4 +1,4 @@
 [wokwi]
 version = 1
-firmware = ".pio/build/servo_test/firmware.bin"
-elf = ".pio/build/servo_test/firmware.elf"
+firmware = ".pio/build/firmware/firmware.bin"
+elf = ".pio/build/firmware/firmware.elf"
