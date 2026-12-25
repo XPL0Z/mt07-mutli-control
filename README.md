@@ -9,6 +9,7 @@ road.
 - [x] Servo test: find the "visible" and "hidden" angles
 - [x] Full firmware: button, LED, reed sensor, jam detection
 - [ ] WiFi access point and web app at `plaque.local`
+- [ ] Motorcycle functions, see the [roadmap](#roadmap)
 
 The plate logic is covered by unit tests, but nothing has been run on real
 hardware yet.
@@ -93,3 +94,36 @@ Run `pio run` first, then start the simulator: it runs the firmware.
 Click the button to move the plate. A slide switch stands in for the reed
 sensor, so flip it by hand during each move, as the magnet would. Leave it
 alone to simulate a jam. The 6 V supply is not simulated.
+
+## Roadmap
+
+Nothing in this section is implemented yet.
+
+### Phone control
+
+- WiFi access point hosted by the ESP32, reachable at `plaque.local`
+- Lightweight web app (PWA) served by the ESP32: one large Visible / Hidden
+  button, the sensor state and a jam alert
+- Possibly later: a React Native app over Bluetooth
+
+### Motorcycle functions
+
+The ESP32 will send commands to the original control unit through relays:
+
+- Horn
+- Left and right turn signals, hazard lights
+- Headlight flash
+- Brake light
+- Starter, refused unless the ignition is on and the kill switch is on "run"
+- Kill switch, with a relay that lets the current through at rest
+- Changeover switch to send a 12 V circuit to output A or B
+
+It will also read these inputs through PC817 optocouplers:
+
+- Ignition on
+- Position of the original kill switch
+- Brake, read on the brake light wire
+
+Planned hardware: two 8-channel 5 V relay modules, an MCP23017 I2C expander, a
+4-channel PC817 module and a 12 V to 5 V step-down converter. The immobiliser
+antenna must be left untouched.
