@@ -1,8 +1,9 @@
-# MT-07 flip plate
+# MT-07 multi-control
 
-ESP32 firmware for a servo-driven folding licence plate holder, mounted on a
-2019 Yamaha MT-07. The bike is a static display model and is not ridden on the
-road.
+An ESP32 project to control a 2019 Yamaha MT-07 from a phone: folding licence
+plate, horn, lights and remote start. Only the folding plate was built: firmware,
+web app and wiring guide. The bike is a static display model and is not ridden on
+the road.
 
 > **The project stops here.** Its next steps start to involve the immobiliser, and
 > I do not wish to share information about how it works. The features that were
@@ -14,7 +15,8 @@ road.
 - [x] Servo test: find the "visible" and "hidden" angles
 - [x] Full firmware: button, LED, reed sensor, jam detection
 - [x] WiFi access point and web app at `plaque.local`
-- [ ] Motorcycle functions: cancelled, they will not be released
+- [ ] Motorcycle functions, including remote start: cancelled, they will not be
+  released
 
 The plate logic is covered by unit tests and the web app was tried against a
 simulated ESP32, but nothing has been run on real hardware yet.
@@ -170,6 +172,7 @@ current app, with the plate only.
 
 The ESP32 was going to send commands to the original control unit through relays:
 
+- Remote start from the phone
 - Horn
 - Left and right turn signals, hazard lights
 - Headlight flash and high beam
