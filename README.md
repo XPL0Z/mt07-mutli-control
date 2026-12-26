@@ -4,12 +4,17 @@ ESP32 firmware for a servo-driven folding licence plate holder, mounted on a
 2019 Yamaha MT-07. The bike is a static display model and is not ridden on the
 road.
 
+> **The project stops here.** Its next steps start to involve the immobiliser, and
+> I do not wish to share information about how it works. The features that were
+> planned next will therefore not be released, see
+> [the list](#planned-features-that-will-not-be-released).
+
 ## Status
 
 - [x] Servo test: find the "visible" and "hidden" angles
 - [x] Full firmware: button, LED, reed sensor, jam detection
 - [x] WiFi access point and web app at `plaque.local`
-- [ ] Motorcycle functions, see the [roadmap](#roadmap)
+- [ ] Motorcycle functions: cancelled, they will not be released
 
 The plate logic is covered by unit tests and the web app was tried against a
 simulated ESP32, but nothing has been run on real hardware yet.
@@ -146,9 +151,12 @@ sensor, so flip it by hand during each move, as the magnet would. Leave it
 alone to simulate a jam. The 6 V supply is not simulated, and the web app is not
 loaded: use the mock server for it.
 
-## Roadmap
+## Planned features that will not be released
 
-Nothing in this section is implemented yet.
+The project stopped before these steps. None of them is done.
+
+- Try the plate, the firmware and the web app on the real hardware
+- Find the real servo angles
 
 `design/all-options-preview.html` is a simulated preview of the app with every
 planned control. Open it in a browser. `design/web-app-preview.html` shows the
@@ -160,17 +168,17 @@ current app, with the plate only.
 
 ### Motorcycle functions
 
-The ESP32 will send commands to the original control unit through relays:
+The ESP32 was going to send commands to the original control unit through relays:
 
 - Horn
 - Left and right turn signals, hazard lights
-- Headlight flash
+- Headlight flash and high beam
 - Brake light
 - Starter, refused unless the ignition is on and the kill switch is on "run"
 - Kill switch, with a relay that lets the current through at rest
 - Changeover switch to send a 12 V circuit to output A or B
 
-It will also read these inputs through PC817 optocouplers:
+It was also going to read these inputs through PC817 optocouplers:
 
 - Ignition on
 - Position of the original kill switch
