@@ -1,5 +1,5 @@
 // Plate firmware: the button toggles the plate, the reed sensor confirms its
-// position and the LED shows the result.
+// position and the LED shows the result. A phone can do the same over WiFi.
 
 #include <Arduino.h>
 #include <Debouncer.h>
@@ -8,6 +8,7 @@
 
 #include "config.h"
 #include "servo_config.h"
+#include "web.h"
 
 Servo servo;
 Debouncer button(DEBOUNCE_MS);
@@ -21,7 +22,7 @@ const char *stateName(PlateState state) {
     case PlateState::Moving: return "MOVING";
     case PlateState::Visible: return "VISIBLE";
     case PlateState::Hidden: return "HIDDEN";
-    case PlateState::Jammed: return "JAMMED (press the button to move back)";
+    case PlateState::Jammed: return "JAMMED (free the plate, then press the button)";
   }
   return "?";
 }
@@ -67,12 +68,19 @@ void setup() {
   Serial.println("Plate firmware: returning to VISIBLE");
   button.begin(millis(), isButtonPressed());
   plate.begin(millis());
+  updateServo();
+  webBegin();
 }
 
 void loop() {
   const uint32_t now = millis();
   if (button.update(now, isButtonPressed())) plate.toggle(now);
-  plate.update(now, isMagnetDetected());
+  bool visible;
+  if (webTakeRequest(visible)) plate.setTarget(now, visible);
+
+  const bool magnet = isMagnetDetected();
+  plate.update(now, magnet);
+  webPublish({plate.state(), plate.targetVisible(), magnet, plate.servoEnabled()});
 
   updateServo();
   updateLed(now);

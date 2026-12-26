@@ -1,0 +1,75 @@
+# Wiring of the plate prototype. Regenerate the drawing after a change:
+#   wireviz -f s docs/wiring/plate.yml   (needs Graphviz)
+metadata:
+  title: MT-07 flip plate wiring
+
+connectors:
+  PSU:
+    type: 12 V supply, 3 A
+    subtype: DC jack with screw terminals
+    pinlabels: ["+", "-"]
+    notes: Bench supply, or motorcycle battery
+  F1:
+    type: Fuse holder
+    subtype: ATC 3 A
+    pinlabels: [IN, OUT]
+    notes: Mandatory on a battery
+  XL4015:
+    type: Step-down converter
+    subtype: 12 V to 6.0 V
+    pinlabels: [IN+, IN-, OUT+, OUT-]
+    notes: Set to 6.0 V with a multimeter BEFORE connecting the servo
+  C1:
+    type: Capacitor
+    subtype: 1000 uF 16 V
+    pinlabels: ["+", "- (light stripe)"]
+    notes: Wrong way round, it can burst
+  ESP32:
+    type: ESP32-32D
+    subtype: screw terminal board
+    pinlabels: [VIN / 5V, GND, GPIO18, GPIO4, GPIO2, GPIO5]
+    notes: Leave the VIN wire off while USB is plugged in
+  SERVO:
+    type: Servo
+    subtype: plate motor
+    pinlabels: [Signal, "+", "-"]
+    notes: Never power it from the ESP32
+  BTN:
+    type: Push button
+    pinlabels: ["1", "2"]
+  R1:
+    type: Resistor
+    subtype: 220 ohm
+    pinlabels: ["1", "2"]
+  LED:
+    type: Status LED
+    pinlabels: [Anode (long leg), Cathode]
+  REED:
+    type: MC-38 reed sensor
+    subtype: closed near the magnet
+    pinlabels: ["1", "2"]
+
+cables:
+  W1: {type: 12 V, gauge: 20 AWG, colors: [RD, BK], wirecount: 2}
+  W2: {type: 12 V fused, gauge: 20 AWG, colors: [RD]}
+  W3: {type: Capacitor legs, colors: [RD, BK], notes: "as short as possible"}
+  W4: {type: 6 V, gauge: 20 AWG, colors: [RD, BK], notes: "black: common ground, mandatory"}
+  W5: {type: Servo cable, colors: [OG, RD, BN]}
+  W6: {type: Button, colors: [GN, BK]}
+  W7: {type: LED, colors: [YE, BK]}
+  W9: {type: Resistor to LED, colors: [YE]}
+  W8: {type: Reed sensor, colors: [BU, BK]}
+
+connections:
+  - [{PSU: 1}, {W1: 1}, {F1: 1}]
+  - [{F1: 2}, {W2: 1}, {XL4015: 1}]
+  - [{PSU: 2}, {W1: 2}, {XL4015: 2}]
+  - [{XL4015: [3, 4]}, {W3: [1, 2]}, {C1: [1, 2]}]
+  - [{XL4015: [3, 4]}, {W4: [1, 2]}, {ESP32: [1, 2]}]
+  - [{ESP32: 3}, {W5: 1}, {SERVO: 1}]
+  - [{XL4015: [3, 4]}, {W5: [2, 3]}, {SERVO: [2, 3]}]
+  - [{ESP32: [4, 2]}, {W6: [1, 2]}, {BTN: [1, 2]}]
+  - [{ESP32: 5}, {W7: 1}, {R1: 1}]
+  - [{R1: 2}, {W9: 1}, {LED: 1}]
+  - [{ESP32: 2}, {W7: 2}, {LED: 2}]
+  - [{ESP32: [6, 2]}, {W8: [1, 2]}, {REED: [1, 2]}]

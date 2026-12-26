@@ -4,15 +4,20 @@ ESP32 firmware for a servo-driven folding licence plate holder, mounted on a
 2019 Yamaha MT-07. The bike is a static display model and is not ridden on the
 road.
 
+> **The project stops here.** Its next steps start to involve the immobiliser, and
+> I do not wish to share information about how it works. The features that were
+> planned next will therefore not be released, see
+> [the list](#planned-features-that-will-not-be-released).
+
 ## Status
 
 - [x] Servo test: find the "visible" and "hidden" angles
 - [x] Full firmware: button, LED, reed sensor, jam detection
-- [ ] WiFi access point and web app at `plaque.local`
-- [ ] Motorcycle functions, see the [roadmap](#roadmap)
+- [x] WiFi access point and web app at `plaque.local`
+- [ ] Motorcycle functions: cancelled, they will not be released
 
-The plate logic is covered by unit tests, but nothing has been run on real
-hardware yet.
+The plate logic is covered by unit tests and the web app was tried against a
+simulated ESP32, but nothing has been run on real hardware yet.
 
 ## Wiring
 
@@ -29,16 +34,35 @@ hardware yet.
 
 **Set the XL4015 to 6.0 V with a multimeter before connecting the servo.**
 
+![Wiring diagram of the plate](docs/wiring/plate.svg)
+
+For a step-by-step assembly guide with drawings (in French), open
+`docs/wiring/plate-guide.html` in a browser.
+
+The diagram is generated from `docs/wiring/plate.yml` with
+[WireViz](https://github.com/wireviz/WireViz) and Graphviz:
+`wireviz -f s docs/wiring/plate.yml`. Only the servo wire colours come from the
+part itself; the others are suggestions. Leave the VIN wire off while the ESP32
+is plugged in over USB.
+
 The servo test only uses the servo. The firmware uses all the parts.
 
 ## Build and upload
 
 Requires [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/index.html).
 
+Choose the WiFi password first (8 to 63 characters). `secrets.h` is ignored by
+git:
+
+```sh
+cp src/firmware/secrets.example.h src/firmware/secrets.h   # then edit it
+```
+
 ```sh
 pio run                              # compile the firmware
 pio run -e servo_test -t upload      # flash the servo test (do this first)
 pio run -e firmware -t upload        # flash the firmware
+pio run -e firmware -t uploadfs      # flash the web app (the data/ folder)
 pio device monitor                   # open the serial console (Ctrl+C to quit)
 pio test -e native                   # run the unit tests on the computer
 ```
@@ -57,14 +81,45 @@ servo test and update that file before connecting the servo to the plate.
 - If the sensor disagrees with the expected position for 2 seconds, the plate is
   considered jammed and the servo signal is switched off.
 - As soon as the sensor agrees again, the LED goes back to normal by itself. The
-  servo stays off until the next press, which moves the plate to the other
-  position.
+  servo stays off until the next press.
+- After a jam or a move by hand, a press starts from the position seen by the
+  sensor: it hides a visible plate and shows a hidden one.
 
 | LED | Meaning |
 |---|---|
 | On | Hidden, confirmed by the sensor |
 | Off | Visible, or moving |
 | Blinking | Jammed |
+
+## Web app
+
+1. On the phone, join the WiFi network `MT07-Plaque`. It has no internet access:
+   if the phone asks, stay connected anyway.
+2. Open `http://plaque.local`, or `http://192.168.4.1` if the name is not found.
+3. On an iPhone, use Share > Add to Home Screen to open it like an app.
+
+The page is in French and made for a phone on the handlebar. The whole screen is
+white when the plate is visible, black when it is hidden, flashing red when it is
+jammed and grey when offline, with one large button. It works alongside the physical
+button. The design choices are in [DESIGN.md](DESIGN.md).
+
+The page cannot keep the screen on, because browsers only allow it over HTTPS. On
+an iPhone, set Settings > Display & Brightness > Auto-Lock to Never while the
+phone is on the handlebar.
+
+Outside the WiFi network, the browser shows its own error page: offline support
+would need HTTPS.
+
+The files are in `data/`, with no framework and no build step. The font is Saira,
+under the [SIL Open Font License](data/saira-OFL.txt).
+
+| Request | Effect |
+|---|---|
+| `GET /api/plate` | State: `state` (`moving`, `visible`, `hidden`, `jammed`), `targetVisible`, `magnet`, `servo` |
+| `POST /api/plate?visible=0` | Hide the plate (`1` to show it) |
+
+To try the app without an ESP32, run `python3 tools/mock_server.py` and open
+`http://localhost:8000`.
 
 ## Servo test
 
@@ -93,32 +148,37 @@ Run `pio run` first, then start the simulator: it runs the firmware.
 
 Click the button to move the plate. A slide switch stands in for the reed
 sensor, so flip it by hand during each move, as the magnet would. Leave it
-alone to simulate a jam. The 6 V supply is not simulated.
+alone to simulate a jam. The 6 V supply is not simulated, and the web app is not
+loaded: use the mock server for it.
 
-## Roadmap
+## Planned features that will not be released
 
-Nothing in this section is implemented yet.
+The project stopped before these steps. None of them is done.
+
+- Try the plate, the firmware and the web app on the real hardware
+- Find the real servo angles
+
+`design/all-options-preview.html` is a simulated preview of the app with every
+planned control. Open it in a browser. `design/web-app-preview.html` shows the
+current app, with the plate only.
 
 ### Phone control
 
-- WiFi access point hosted by the ESP32, reachable at `plaque.local`
-- Lightweight web app (PWA) served by the ESP32: one large Visible / Hidden
-  button, the sensor state and a jam alert
 - Possibly later: a React Native app over Bluetooth
 
 ### Motorcycle functions
 
-The ESP32 will send commands to the original control unit through relays:
+The ESP32 was going to send commands to the original control unit through relays:
 
 - Horn
 - Left and right turn signals, hazard lights
-- Headlight flash
+- Headlight flash and high beam
 - Brake light
 - Starter, refused unless the ignition is on and the kill switch is on "run"
 - Kill switch, with a relay that lets the current through at rest
 - Changeover switch to send a 12 V circuit to output A or B
 
-It will also read these inputs through PC817 optocouplers:
+It was also going to read these inputs through PC817 optocouplers:
 
 - Ignition on
 - Position of the original kill switch

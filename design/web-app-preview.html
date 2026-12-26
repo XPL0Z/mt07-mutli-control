@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commande de plaque</title>
+<meta name="claude:search" content="Aperçu interactif d'une app web pour téléphone fixé au guidon, qui commande un support de plaque motorisé sur une moto de démonstration. Tout l'écran devient blanc, noir, rouge ou gris selon l'état, avec un mot énorme et un très gros bouton. On peut simuler un blocage, un déplacement à la main ou une coupure WiFi. Maquette, prototype, télécommande ESP32.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@500..700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* The screen is the plate: white when visible, black when hidden, red when stuck.
+   Sizes follow the app's own box, so it fits a phone held either way. */
+main{--black:#161413;--white:#fff;--red:#ff4a2b;--grey:#cfc8c5;--split:54%;
+ position:relative;height:100%;overflow:hidden;container-type:size;background:var(--black);font:500 16px/1.3 Saira,system-ui,sans-serif}
+main h1,main p{margin:0}
+.layer{position:absolute;inset:0;background:var(--black);color:var(--white)}
+#flap{background:var(--white);color:var(--black);clip-path:inset(0 0 100% 0)}
+[data-state=jammed] #base{background:var(--red);color:var(--black);animation:alarm 1s steps(1) infinite}
+/* One flash per second: more than three can trigger seizures */
+@keyframes alarm{0%{background:var(--red);color:var(--black)}50%{background:var(--black);color:var(--red)}}
+[data-state=offline] #base{background:var(--grey);color:var(--black)}
+[data-state=jammed] #flap,[data-state=offline] #flap{display:none}
+
+.state{position:absolute;inset:0 0 calc(100% - var(--split)) 0;overflow:auto;display:flex;flex-direction:column;
+ padding:calc(14px + env(safe-area-inset-top)) 20px 8px}
+.top{font-size:18px}
+h1{margin-block:auto 0!important;font-size:min(18cqw,20cqh);font-weight:700;line-height:1}
+:is([data-state=visible],[data-state=hidden],[data-state=jammed]) h1{font-size:min(23cqw,20cqh)}
+.note{min-height:3.9em;margin:10px 0 auto!important;font-size:clamp(17px,5.2cqw,24px)}
+
+#go{position:absolute;inset:var(--split) 14px calc(14px + env(safe-area-inset-bottom)) 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:8px;border:5px solid var(--black);border-radius:26px;background:var(--white);color:var(--black);font:inherit;text-align:center;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#go b{font-size:min(19cqw,16cqh);line-height:1.05}
+#go span{font-size:clamp(17px,5.2cqw,24px)}
+[data-look=visible] #go{background:var(--black);color:var(--white)}
+@media(hover:hover){#go:hover span{text-decoration:underline;text-underline-offset:4px}}
+#go:active{transform:scale(.97)}
+#go:focus-visible{outline:4px solid var(--red);outline-offset:-14px}
+[data-state=jammed] #go:focus-visible{outline-color:var(--black)}
+#go[aria-disabled=true]{background:none;border-style:dashed;color:var(--black);cursor:not-allowed;transform:none}
+#go[aria-disabled=true] span{text-decoration:none}
+
+/* Wider than tall: state on the left, button on the right */
+@container(min-aspect-ratio:1/1){
+ .state{inset:0 50% 0 0;padding-left:calc(20px + env(safe-area-inset-left))}
+ #go{inset:14px calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) 50%}
+ h1{font-size:min(8.2cqw,30cqh)}
+ :is([data-state=visible],[data-state=hidden],[data-state=jammed]) h1{font-size:min(11cqw,30cqh)}
+ .note,#go span{font-size:clamp(16px,2.6cqw,24px)}
+ #go b{font-size:min(9.5cqw,26cqh)}
+}
+/* Text zoomed to 200% on a phone */
+@media(max-width:260px){main{--split:68%}[data-state] h1{font-size:18cqw}}
+/* Steady red instead of the flashing screen */
+@media(prefers-reduced-motion:reduce){[data-state=jammed] #base{animation:none}}
+
+/* Preview page around the app */
+html,body{height:100%}
+body{margin:0;background:#cfc8c5;color:#161413;font:500 16px/1.45 Saira,system-ui,sans-serif}
+main{height:100%;min-height:320px}
+.sim{padding:24px 20px 40px;max-width:560px}
+.sim h2,.sim p{margin:0 0 12px}
+.sim h2{font-size:24px;line-height:1.15}
+.sim button{display:block;width:100%;min-height:56px;margin-bottom:10px;padding:8px 16px;border:3px solid #161413;border-radius:14px;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.sim button:hover{background:#e2dcda}
+.sim button[aria-pressed=true]{background:#161413;color:#fff}
+.sim button:focus-visible{outline:3px solid #161413;outline-offset:3px}
+@media(min-width:680px) and (min-height:560px){
+ body{display:flex;justify-content:center;align-items:center;gap:32px;padding:24px;flex-wrap:wrap}
+ main{flex:none;width:375px;height:min(760px,100%);border-radius:36px}.sim{flex:0 1 300px;padding:0}
+}
+</style></head><body>
+<main id="app" data-state="offline">
+ <div class="layer" id="base"><div class="state">
+  <p class="top">Plaque</p>
+  <h1 aria-live="polite" data-t="title">Connexion</h1>
+  <p class="note" role="status" data-t="note">Lecture de la position auprès de l’ESP32.</p>
+ </div></div>
+ <button type="button" id="go" aria-disabled="true"><b data-t="go">Patiente</b> <span data-t="what">quelques secondes</span></button>
+</main>
+<section class="sim">
+ <h2>Tester les situations</h2>
+ <p>Cette partie ne sera pas dans l'app. Tout est simulé, rien n'est connecté à un ESP32.</p>
+ <button type="button" id="block" aria-pressed="false">Bloquer la plaque</button>
+ <button type="button" id="hand">Déplacer la plaque à la main</button>
+ <button type="button" id="cut" aria-pressed="false">Couper le WiFi</button>
+</section>
+<script>{
+// Simulated ESP32: same answers as tools/mock_server.py
+const p={target:true,magnet:true,servo:true,state:'visible',blocked:false,cut:false,since:performance.now()};
+const status=()=>{const now=performance.now();
+ if(p.state==='moving'&&now-p.since>=1800){if(!p.blocked)p.magnet=p.target;p.state='arrived';p.since=now}
+ if(p.state!=='moving'){if(p.magnet===p.target){p.state=p.target?'visible':'hidden';p.since=now}else if(now-p.since>=2000){p.state='jammed';p.servo=false}}
+ return{state:p.state==='arrived'?'moving':p.state,targetVisible:p.target,magnet:p.magnet,servo:p.servo}};
+window.fetch=async(path,o={})=>{if(p.cut)throw new Error('offline');
+ if(o.method==='POST'){const v=path.endsWith('1');if(v!==p.target||!(p.state==='moving'||p.state==='arrived'||v===p.magnet)){p.target=v;p.servo=true;p.state='moving';p.since=performance.now()}return{ok:true}}
+ const s=status();return{ok:true,json:async()=>s}};
+const b=document.getElementById('block'),c=document.getElementById('cut');
+b.onclick=()=>b.setAttribute('aria-pressed',p.blocked=!p.blocked);
+c.onclick=()=>c.setAttribute('aria-pressed',p.cut=!p.cut);
+document.getElementById('hand').onclick=()=>{p.magnet=!p.magnet;p.since=performance.now()};
+}</script>
+<script>// Phone interface: shows the state sent by the ESP32 and asks for a position.
+{
+const POLL_MS = 300, TIMEOUT_MS = 2000, MAX_FAILURES = 2;
+const DOUBLE_TAP_MS = 350;  // a glove often taps twice: do not reverse the move
+const app = document.getElementById('app');
+const button = document.getElementById('go');
+// White copy of the state, folded over the black one
+const flap = document.getElementById('base').cloneNode(true);
+flap.id = 'flap';
+flap.setAttribute('aria-hidden', 'true');
+for (const element of flap.querySelectorAll('[aria-live],[role]')) {
+  element.removeAttribute('aria-live');
+  element.removeAttribute('role');
+}
+document.getElementById('base').after(flap);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+let plate = null;       // last state received
+let online = false;
+let failures = 0;
+let sending = false;    // a request from the button is in progress
+let sendFailed = false;
+let pressedAt = -Infinity;
+let requestId = 0;      // to ignore answers older than the last press
+let fold = null;        // 0: white layer open (visible), 90: folded (hidden)
+
+// At rest, the sensor may disagree with the last request (plate moved or stuck).
+const inSync = () => plate.state === 'moving' || plate.magnet === plate.targetVisible;
+// Same rule as the physical button: reverse a move, else leave the real position.
+const nextVisible = () => plate.state === 'moving' ? !plate.targetVisible : !plate.magnet;
+
+async function call(path, method = 'GET') {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
+  try {
+    const answer = await fetch(path, {method, signal: abort.signal, cache: 'no-store'});
+    if (!answer.ok) throw new Error(answer.status);
+    return method === 'GET' ? await answer.json() : null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function refresh() {
+  const id = requestId;
+  try {
+    const answer = await call('/api/plate');
+    if (id !== requestId) return;
+    plate = answer;
+    online = true;
+    failures = 0;
+  } catch {
+    if (++failures >= MAX_FAILURES) online = false;
+  }
+  render();
+}
+
+async function poll() {
+  if (!document.hidden && !sending) await refresh();
+  setTimeout(poll, POLL_MS);
+}
+
+async function press() {
+  if (!online || sending || performance.now() - pressedAt < DOUBLE_TAP_MS) return;
+  pressedAt = performance.now();
+  requestId++;
+  sending = true;
+  sendFailed = false;
+  try {
+    await call('/api/plate?visible=' + (nextVisible() ? 1 : 0), 'POST');
+  } catch {
+    sendFailed = true;
+  }
+  await refresh();
+  sending = false;
+}
+
+function view() {
+  if (!online) {
+    return {state: 'offline', color: '#cfc8c5', title: 'Hors ligne', go: 'Attends', what: 'reconnexion en cours',
+      note: 'Rapproche-toi et vérifie le WiFi MT07\u2011Plaque.'};
+  }
+  const moving = plate.state === 'moving';
+  const [go, what] = moving ? ['Inverser', 'le mouvement'] : [nextVisible() ? 'Montrer' : 'Cacher', 'la plaque'];
+  const same = {go, what, color: plate.magnet ? '#ffffff' : '#161413'};
+  if (plate.state === 'jammed') {
+    return {...same, state: 'jammed', color: '#ff4a2b', title: 'Bloquée',
+      note: (plate.magnet ? 'Elle est restée visible.' : 'Elle n’est pas revenue.') + ' Dégage-la, puis appuie.'};
+  }
+  if (moving) {
+    return {...same, state: 'moving', title: plate.targetVisible ? 'Revient' : 'Se cache', note: 'Éloigne les doigts de la plaque.'};
+  }
+  if (!inSync()) return {...same, state: 'desync', title: 'À vérifier', note: 'Désynchronisée : le capteur ne confirme plus la position.'};
+  return {...same, state: plate.state, title: plate.magnet ? 'Visible' : 'Cachée',
+    note: sendFailed ? 'Commande peut-être perdue. Vérifie la plaque, puis réessaie.'
+      : plate.servo ? 'Confirmée par le capteur.' : 'Le servo reste coupé jusqu’au prochain appui.'};
+}
+
+function render() {
+  if (!online && failures < MAX_FAILURES) return;  // first load: keep the page's own text
+  const now = view();
+  const texts = {title: now.title, note: now.note, go: now.go, what: now.what};
+  for (const element of document.querySelectorAll('[data-t]')) {
+    const text = texts[element.dataset.t];
+    if (element.textContent !== text) element.textContent = text;
+  }
+  app.dataset.state = now.state;
+  // Black button on the white screen, white button everywhere else
+  app.dataset.look = ['visible', 'desync'].includes(now.state) && plate.magnet ? 'visible' : '';
+  // aria-disabled and not disabled: the button must keep the keyboard focus
+  button.setAttribute('aria-disabled', !online);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', now.color);
+}
+
+// The white layer folds up like the plate. At rest, the sensor decides.
+let last = performance.now();
+function animate(now) {
+  if (plate) {
+    const goal = (plate.state === 'moving' ? plate.targetVisible : plate.magnet) ? 0 : 90;
+    if (fold === null) fold = goal;  // first state: nothing moved, so no animation
+    const step = calm.matches ? 90 : Math.min(now - last, 100) / 20;
+    fold += Math.max(-step, Math.min(step, goal - fold));
+    flap.style.clipPath = `inset(0 0 ${(fold / .9).toFixed(1)}% 0)`;
+  }
+  last = now;
+  requestAnimationFrame(animate);
+}
+
+button.addEventListener('click', press);
+requestAnimationFrame(animate);
+poll();
+}
+</script>
+</body></html>

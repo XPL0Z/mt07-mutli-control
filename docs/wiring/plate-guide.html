@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montage de la plaque</title>
+<meta name="claude:search" content="Guide de montage interactif d'un support de plaque motorisé piloté par ESP32. Les pièces sont dessinées avec leurs fils de couleur, et on avance étape par étape en cochant chaque fil branché, avec les vérifications au bon moment. Schéma de câblage illustré, plan de branchement, tutoriel électronique pour débutant.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@500..700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#161413;--bench:#ddd5d1;--panel:#fff;--soft:#5d5653;--red:#ff4a2b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bench);color:var(--ink);font:500 17px/1.45 Saira,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,p,ul{margin:0;padding:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+main{display:flex;flex-direction:column;min-height:100%}
+#draw{flex:none;height:50svh;min-height:300px;padding:8px}
+#draw.all{height:auto}
+#draw svg{display:block;width:100%;height:100%;font-family:Saira,system-ui,sans-serif;font-weight:700}
+#draw.all svg{max-height:none;aspect-ratio:720/1040}
+.panel{flex:1;background:var(--panel);padding:16px 18px 24px;display:flex;flex-direction:column;gap:12px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{font-size:16px;color:var(--soft);font-weight:500}
+h2{font-size:27px;line-height:1.1}
+#warn{background:var(--red);padding:10px 14px;border-radius:12px;font-weight:700}
+#warn:empty,#info:empty{display:none}
+#text{max-width:62ch}
+ul{list-style:none;display:grid;gap:8px}
+li button{width:100%;min-height:54px;display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:6px 12px;border:3px solid var(--bench);border-radius:14px;background:none;text-align:left;line-height:1.25}
+li button:hover{border-color:var(--soft)}
+li button.sel{border-color:var(--ink)}
+li i{height:12px;border-radius:6px;border:2px solid var(--ink)}
+li span{font-weight:700}li em{font-style:normal;font-size:15px;color:var(--soft)}
+li button[aria-pressed=true]{background:var(--bench)}
+#info{font-size:16px}
+nav{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:auto;padding-top:6px}
+nav button,.link{min-height:56px;padding:8px 18px;border:3px solid var(--ink);border-radius:16px;background:none;font-weight:700}
+#next{background:var(--ink);color:#fff}
+#next:hover{background:#3a3533}#prev:hover,.link:hover{background:var(--bench)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.link{min-height:44px;padding:4px 14px;font-size:15px;flex:none}
+.wire{cursor:pointer}
+.wire path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.wire.later{opacity:0;pointer-events:none}
+.wire.done{opacity:.38}
+.wire.now .halo{stroke:#fff;stroke-width:21}
+.wire.sel .halo{stroke:var(--red);stroke-width:25}
+.part{transition:opacity .2s}.part.dim{opacity:.35}
+.lbl{font-size:25px;fill:var(--ink)}.pin{font-size:21px;fill:#fff}.mid{text-anchor:middle}
+@media(min-width:760px){
+ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,1fr);height:100%}
+ #draw,#draw.all{height:100vh;min-height:0;position:sticky;top:0;padding:16px}#draw.all svg{aspect-ratio:auto}
+ .panel{padding:28px;overflow:auto;height:100vh}h2{font-size:34px}
+}
+@media(prefers-reduced-motion:reduce){.part{transition:none}}
+</style></head><body><main>
+<div id="draw"><svg viewBox="0 0 720 1040" role="img" aria-label="Schéma de câblage de la plaque. Les mêmes fils sont listés à côté.">
+<defs>
+ <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#f3f1ef"/><stop offset="1" stop-color="#a9a29e"/></linearGradient>
+ <linearGradient id="can" x2="1"><stop stop-color="#4b4543"/><stop offset=".35" stop-color="#2a2624"/><stop offset="1" stop-color="#161413"/></linearGradient>
+</defs>
+<g class="part" data-p="psu"><text class="lbl" x="20" y="36">Alim 12 V</text>
+ <rect x="20" y="52" width="106" height="136" rx="12" fill="#262220"/><rect x="20" y="52" width="106" height="12" rx="6" fill="#4b4543"/><circle cx="62" cy="120" r="30" fill="#0f0d0c"/><circle cx="62" cy="120" r="20" fill="url(#metal)"/><circle cx="62" cy="120" r="7" fill="#0f0d0c"/>
+ <rect x="122" y="62" width="54" height="116" rx="5" fill="#1f8f55"/><circle cx="150" cy="90" r="15" fill="url(#metal)"/><circle cx="150" cy="150" r="15" fill="url(#metal)"/><path d="M141 90H159M150 81V99M141 150H159" stroke="#161413" stroke-width="4"/></g>
+<g class="part" data-p="fuse"><text class="lbl mid" x="285" y="36">Fusible 3 A</text>
+ <rect x="225" y="66" width="120" height="48" rx="12" fill="#262220"/><rect x="250" y="50" width="70" height="46" rx="6" fill="#8d62c9"/><rect x="250" y="50" width="70" height="9" rx="4" fill="#b794e6"/><text x="285" y="86" class="mid" font-size="24" fill="#fff">3</text></g>
+<g class="part" data-p="xl"><text class="lbl" x="400" y="26">XL4015</text>
+ <rect x="396" y="38" width="304" height="196" rx="10" fill="#1d4f9e"/><rect x="396" y="38" width="304" height="8" rx="4" fill="#4a7fd2"/>
+ <circle cx="412" cy="54" r="6" fill="#ddd5d1"/><circle cx="684" cy="54" r="6" fill="#ddd5d1"/>
+ <rect x="552" y="60" width="118" height="56" rx="6" fill="#120e0d"/><text x="611" y="102" class="mid" font-size="42" fill="#ff4a2b">6.0</text>
+ <circle cx="512" cy="96" r="30" fill="#2a2624"/><circle cx="512" cy="96" r="21" fill="none" stroke="#c77a34" stroke-width="13" stroke-dasharray="5 3"/><circle cx="512" cy="96" r="10" fill="#1d4f9e"/>
+ <rect x="596" y="132" width="74" height="26" rx="3" fill="#2f74d8"/><circle cx="612" cy="145" r="9" fill="#e6b84a"/><path d="M606 145H618" stroke="#5c4310" stroke-width="3"/>
+ <rect x="392" y="66" width="28" height="108" rx="4" fill="#1f8f55"/><rect x="438" y="206" width="154" height="32" rx="4" fill="#1f8f55"/>
+ <g fill="url(#metal)"><circle cx="406" cy="90" r="11"/><circle cx="406" cy="150" r="11"/><circle cx="470" cy="222" r="12"/><circle cx="560" cy="222" r="12"/></g>
+ <text class="pin" x="426" y="97">IN+</text><text class="pin" x="426" y="157">IN−</text><text class="pin mid" x="470" y="198">OUT+</text><text class="pin mid" x="560" y="198">OUT−</text></g>
+<g class="part" data-p="cap"><rect x="603" y="318" width="84" height="104" rx="12" fill="url(#can)"/><path d="M660 318H675Q687 318 687 330V410Q687 422 675 422H660Z" fill="#cfc8c5"/><path d="M667 345H681M667 370H681M667 395H681" stroke="#161413" stroke-width="5"/><ellipse cx="645" cy="321" rx="41" ry="9" fill="url(#metal)"/><path d="M625 300V322M668 300V322" stroke="#a9a29e" stroke-width="6"/><text x="630" y="378" class="mid" font-size="19" fill="#fff">1000</text><text x="630" y="398" class="mid" font-size="16" fill="#fff">µF</text></g>
+<g class="part" data-p="esp"><rect x="36" y="400" width="308" height="334" rx="12" fill="#262220"/>
+ <rect x="42" y="404" width="222" height="32" rx="4" fill="#1f8f55"/><rect x="42" y="698" width="296" height="32" rx="4" fill="#1f8f55"/><rect x="308" y="450" width="32" height="236" rx="4" fill="#1f8f55"/>
+ <rect x="76" y="484" width="150" height="172" rx="8" fill="#0f0d0c"/><rect x="92" y="512" width="118" height="104" rx="5" fill="url(#metal)"/><path d="M96 503V492H112V503H128V492H144V503H160V492H176V503H192V492H206" fill="none" stroke="#e6b84a" stroke-width="4"/><text x="151" y="572" class="mid" font-size="25" fill="#161413">ESP32</text><rect x="130" y="630" width="42" height="30" rx="8" fill="url(#metal)"/><text x="151" y="652" class="mid" font-size="15" fill="#161413">USB</text>
+ <g fill="url(#metal)"><circle cx="110" cy="420" r="12"/><circle cx="190" cy="420" r="12"/><circle cx="80" cy="714" r="12"/><circle cx="160" cy="714" r="12"/><circle cx="300" cy="714" r="12"/><circle cx="324" cy="480" r="12"/><circle cx="324" cy="590" r="12"/><circle cx="324" cy="642" r="12"/></g>
+ <text class="pin mid" x="110" y="460">VIN</text><text class="pin mid" x="190" y="460">GND</text><text class="pin mid" x="80" y="690">G4</text><text class="pin mid" x="160" y="690">GND</text><text class="pin mid" x="282" y="690">G2</text><text class="pin" x="302" y="487" text-anchor="end">G18</text><text class="pin" x="302" y="597" text-anchor="end">G5</text><text class="pin" x="302" y="649" text-anchor="end">GND</text></g>
+<g class="part" data-p="servo"><text class="lbl mid" x="588" y="672">Servo</text>
+ <rect x="462" y="520" width="252" height="26" rx="6" fill="#3a3533"/><rect x="484" y="484" width="208" height="156" rx="12" fill="#262220"/><rect x="484" y="484" width="208" height="12" rx="6" fill="#4b4543"/><circle cx="478" cy="533" r="6" fill="#ddd5d1"/><circle cx="699" cy="533" r="6" fill="#ddd5d1"/>
+ <circle cx="632" cy="566" r="34" fill="#161413"/><path d="M620 566L552 612Q540 618 536 608T546 592L620 552Z" fill="#f3f1ef"/><circle cx="632" cy="566" r="22" fill="#f3f1ef"/><circle cx="632" cy="566" r="8" fill="#a9a29e"/><rect x="490" y="468" width="112" height="24" rx="4" fill="#0f0d0c"/></g>
+<g class="part" data-p="btn"><text class="lbl mid" x="110" y="1026">Bouton</text><rect x="62" y="868" width="96" height="30" rx="4" fill="#262220"/><circle cx="110" cy="946" r="52" fill="url(#metal)"/><circle cx="110" cy="946" r="39" fill="#262220"/><circle cx="110" cy="946" r="33" fill="none" stroke="#7fd0ff" stroke-width="6"/><circle cx="110" cy="946" r="26" fill="url(#metal)"/></g>
+<g class="part" data-p="led"><text class="lbl mid" x="300" y="1026">LED</text><path d="M330 800V866" stroke="#a9a29e" stroke-width="6"/><rect x="317" y="806" width="26" height="54" rx="10" fill="#e5cfa0"/><path d="M317 817H343M317 828H343" stroke="#d3261c" stroke-width="6"/><path d="M317 839H343" stroke="#7a4a22" stroke-width="6"/><path d="M317 851H343" stroke="#c99a2e" stroke-width="4"/><text x="352" y="842" font-size="21" fill="#161413">220 Ω</text>
+ <path d="M270 896V936H288V950M330 896V930H312V950" fill="none" stroke="#a9a29e" stroke-width="6"/><path d="M268 996V966Q268 936 300 936T332 966V996Z" fill="#ff4a2b"/><path d="M280 984V966Q280 950 294 948" fill="none" stroke="#ffc9bd" stroke-width="6" stroke-linecap="round"/><rect x="262" y="988" width="76" height="13" rx="4" fill="#d3301a"/></g>
+<g class="part" data-p="reed"><text class="lbl mid" x="575" y="1026">Capteur et aimant</text><rect x="522" y="868" width="156" height="52" rx="9" fill="#fff" stroke="#a9a29e" stroke-width="3"/><circle cx="541" cy="894" r="7" fill="#a9a29e"/><circle cx="659" cy="894" r="7" fill="#a9a29e"/><text x="600" y="901" class="mid" font-size="20" fill="#161413">MC-38</text><rect x="522" y="942" width="156" height="46" rx="9" fill="#fff" stroke="#a9a29e" stroke-width="3"/><circle cx="541" cy="965" r="7" fill="#a9a29e"/><circle cx="659" cy="965" r="7" fill="#a9a29e"/><text x="600" y="972" class="mid" font-size="20" fill="#161413">aimant</text></g>
+<g id="wires"></g>
+</svg></div>
+<section class="panel">
+ <div class="head"><h1 id="count"></h1><button type="button" class="link" id="all"></button></div>
+ <h2 id="title" aria-live="polite"></h2>
+ <p id="warn"></p><p id="text"></p>
+ <ul id="list"></ul>
+ <p id="info" role="status"></p>
+ <nav><button type="button" id="prev">Retour</button><button type="button" id="next"></button></nav>
+</section>
+</main>
+<script>{
+const C={rouge:'#e5261c',noir:'#1b1817',marron:'#8a5230',orange:'#ff8a1f',vert:'#17944a',jaune:'#f2c200',bleu:'#1f66e0'};
+// [colour, from, to, route, remark]
+const W={
+ psuP:['rouge','Alim 12 V, borne +','Fusible',[[158,90],[232,90]],'Le fusible coupe le courant en cas de court-circuit.'],
+ fuse:['rouge','Fusible','XL4015, IN+',[[338,90],[402,90]],'Le 12 V arrive ici. Ne le branche jamais du côté OUT.'],
+ psuM:['noir','Alim 12 V, borne −','XL4015, IN−',[[158,150],[402,150]],'Le retour du courant vers l’alimentation.'],
+ capP:['rouge','XL4015, OUT+','Condensateur, patte +',[[480,228],[480,266],[625,266],[625,304]],'La patte + est la plus longue, du côté sans bande claire.'],
+ capM:['noir','XL4015, OUT−','Condensateur, patte −',[[570,228],[570,246],[668,246],[668,304]],'La bande claire sur le côté marque la patte −.'],
+ gnd:['noir','XL4015, OUT−','ESP32, GND',[[550,228],[550,328],[190,328],[190,416]],'La masse commune : sans elle, le servo ne comprend pas le signal.'],
+ sSig:['orange','ESP32, GPIO18','Servo, fil orange',[[328,480],[400,480],[400,436],[506,436],[506,478]],'Il transporte l’ordre « va à tel angle », presque sans courant.'],
+ sP:['rouge','XL4015, OUT+','Servo, fil rouge',[[470,228],[470,366],[546,366],[546,478]],'Jamais sur l’ESP32 : le servo demande trop de courant.'],
+ sM:['marron','XL4015, OUT−','Servo, fil marron',[[560,228],[560,402],[586,402],[586,478]],'Le marron est le − du servo.'],
+ bS:['vert','ESP32, GPIO4','Bouton, contact 1',[[80,718],[80,874]],'Les deux contacts du bouton n’ont pas de sens.'],
+ bG:['noir','ESP32, GND','Bouton, contact 2',[[154,718],[154,800],[138,800],[138,874]],'Toutes les bornes GND de l’ESP32 se valent.'],
+ lS:['jaune','ESP32, GPIO2','Résistance 220 Ω',[[300,718],[300,768],[330,768],[330,804]],'La résistance limite le courant dans la LED. Elle n’a pas de sens.'],
+ lA:['jaune','Résistance 220 Ω','LED, patte longue',[[330,862],[330,900]],'Tu peux planter les deux dans la même rangée du breadboard, sans fil.'],
+ lG:['noir','ESP32, GND','LED, patte courte',[[166,718],[166,784],[270,784],[270,900]],'À l’envers, la LED ne s’allume pas, mais elle ne casse pas.'],
+ rS:['bleu','ESP32, GPIO5','Capteur, fil 1',[[328,590],[452,590],[452,760],[630,760],[630,872]],'Les deux fils du capteur n’ont pas de sens.'],
+ rG:['noir','ESP32, GND','Capteur, fil 2',[[328,642],[412,642],[412,806],[570,806],[570,872]],'Toutes les bornes GND de l’ESP32 se valent.'],
+ vin:['rouge','XL4015, OUT+','ESP32, VIN',[[460,228],[460,290],[110,290],[110,416]],'Sur certaines cartes, cette borne s’appelle 5V.']
+};
+// box: part of the drawing to zoom on, as x y width height
+const STEPS=[
+ {t:'Prépare la table',box:'0 0 720 1040',parts:'psu fuse xl cap esp servo btn led reed',w:[],x:'Pose toutes les pièces devant toi. Rien n’est branché, ni la prise 12 V, ni l’USB, et le fusible est retiré. Il te faut un petit tournevis et le multimètre.'},
+ {t:'Amène le 12 V au XL4015',box:'0 0 720 250',parts:'psu fuse xl',w:['psuP','fuse','psuM'],x:'Dénude environ 6 mm de fil, visse fermement, puis tire doucement dessus pour vérifier qu’il tient.'},
+ {t:'Règle la sortie sur 6.0 V',box:'380 0 340 250',parts:'xl',w:[],warn:'À faire avant de brancher le servo. Une tension trop haute peut le détruire.',x:'Mets le fusible et branche la prise 12 V. Place le multimètre en tension continue (V⎓), pointe rouge sur OUT+ et noire sur OUT−. Tourne la petite vis dorée jusqu’à lire 6.0 V : il faut parfois beaucoup de tours. Débranche ensuite la prise.'},
+ {t:'Ajoute le condensateur',box:'400 160 320 280',parts:'xl cap',w:['capP','capM'],warn:'Prise 12 V débranchée. Monté à l’envers, un condensateur peut éclater.',x:'Il absorbe les à-coups quand le servo démarre. Garde ses pattes courtes. Avant de continuer, le multimètre doit lire presque 0 V entre OUT+ et OUT−.'},
+ {t:'Relie les masses',box:'20 170 690 320',parts:'xl esp',w:['gnd'],x:'Un seul fil, mais le plus important : il relie le − du XL4015 à celui de l’ESP32.'},
+ {t:'Branche le servo',box:'290 170 430 510',parts:'xl esp servo',w:['sP','sM','sSig'],warn:'Prise 12 V débranchée. Laisse le servo détaché de la plaque pour l’instant.',x:'Le servo prend son courant sur le XL4015, et seulement son signal sur l’ESP32.'},
+ {t:'Branche le bouton',box:'10 640 360 400',parts:'esp btn',w:['bS','bG'],x:'Le bouton d’origine a aussi des fils pour son anneau lumineux : ne les branche pas. Pour trouver les deux fils du contact, mets le multimètre en mode continuité : il bipe seulement quand tu appuies.'},
+ {t:'Branche la LED',box:'130 640 330 400',parts:'esp led',w:['lS','lA','lG'],x:'Utilise le breadboard et les fils du kit. La LED a une patte longue (+) et une courte (−).'},
+ {t:'Branche le capteur',box:'240 570 470 470',parts:'esp reed',w:['rS','rG'],x:'Le capteur va sur la partie fixe, l’aimant sur le volet mobile. Ils doivent être face à face quand la plaque est visible.'},
+ {t:'Trouve les bons angles',box:'0 0 720 1040',parts:'psu fuse xl cap esp servo btn led reed',w:[],warn:'Le fil VIN n’est pas encore branché : c’est voulu, l’USB alimente l’ESP32.',x:'Branche l’USB, envoie le programme de test avec « pio run -e servo_test -t upload », puis branche la prise 12 V. Ouvre « pio device monitor » et tape 90. Le premier mouvement est rapide : garde les doigts loin. Note les angles « visible » et « cachée ».'},
+ {t:'Installe le programme final',box:'0 380 460 380',parts:'esp',w:[],x:'Écris tes deux angles dans src/firmware/config.h. Envoie le programme avec « pio run -e firmware -t upload », puis l’app avec « pio run -e firmware -t uploadfs ». Le servo bouge dès le démarrage.'},
+ {t:'Passe en autonome',box:'20 170 690 320',parts:'xl esp',w:['vin'],warn:'Débranche l’USB et la prise 12 V avant de poser ce fil.',x:'L’ESP32 sera alimenté par le 6 V. Pour le reprogrammer plus tard, retire d’abord ce fil, puis branche l’USB.'}
+];
+const $=i=>document.getElementById(i),svg=document.querySelector('svg'),KEY='plaque-montage';
+let done={},step=0,all=false,sel='';
+try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}};
+// Rounded corners along a route
+function route(p){let d='M'+p[0];for(let i=1;i<p.length-1;i++){const[a,b,c]=[p[i-1],p[i],p[i+1]],cut=q=>{const l=Math.hypot(q[0]-b[0],q[1]-b[1]),r=Math.min(18,l/2);return[b[0]+(q[0]-b[0])*r/l,b[1]+(q[1]-b[1])*r/l]};d+='L'+cut(a)+'Q'+b+' '+cut(c)}return d+'L'+p.at(-1)}
+$('wires').innerHTML=Object.entries(W).map(([k,w])=>{const d=route(w[3]);return`<g class="wire" data-w="${k}"><path class="halo" d="${d}"/><path d="${d}" stroke="#161413" stroke-width="12"/><path d="${d}" stroke="${C[w[0]]}" stroke-width="8"/>${w[0]==='noir'?`<path d="${d}" stroke="#6b6360" stroke-width="2"/>`:''}<path d="${d}" stroke="transparent" stroke-width="30"/></g>`}).join('');
+const order=STEPS.flatMap(s=>s.w);
+function draw(){
+ const s=STEPS[step],shown=all?order:s.w,past=STEPS.slice(0,step).flatMap(x=>x.w);
+ svg.setAttribute('viewBox',all?'0 0 720 1040':s.box);
+ $('draw').className=all||s.box==='0 0 720 1040'?'all':'';
+ for(const g of document.querySelectorAll('.wire')){const k=g.dataset.w;g.setAttribute('class','wire '+(all?'now':s.w.includes(k)?'now':past.includes(k)?(s.w.length?'done':'now'):'later')+(k===sel?' sel':''))}
+ for(const p of document.querySelectorAll('.part'))p.classList.toggle('dim',!all&&!s.parts.split(' ').includes(p.dataset.p));
+ $('count').textContent=all?'Montage de la plaque':`Étape ${step+1} sur ${STEPS.length}`;
+ $('all').textContent=all?'Revenir aux étapes':'Voir tout le schéma';
+ $('title').textContent=all?'Tous les fils':s.t;
+ $('warn').textContent=all?'':s.warn||'';
+ $('text').textContent=all?'Touche un fil sur le dessin ou dans la liste pour voir où il va. L’emplacement des bornes varie selon les cartes : suis toujours les noms imprimés dessus.':s.x;
+ $('list').innerHTML=shown.map(k=>{const w=W[k];return`<li><button type="button" data-w="${k}" class="${k===sel?'sel':''}" ${all?'':`aria-pressed="${!!done[k]}"`}><i style="background:${C[w[0]]}"></i><span>${w[1]}<br>→ ${w[2]}</span><em>${!all&&done[k]?'Branché':w[0]}</em></button></li>`}).join('');
+ $('info').textContent=sel?W[sel][4]:!all&&s.w.length?'Touche chaque fil de la liste une fois branché.':'';
+ const left=s.w.filter(k=>!done[k]).length;
+ document.querySelector('nav').hidden=all;document.querySelector('nav').style.display=all?'none':'';
+ $('prev').disabled=!step;$('next').disabled=step===STEPS.length-1&&!left;
+ $('next').textContent=step===STEPS.length-1?(left?'Encore 1 fil à brancher':'Montage terminé'):left?`Continuer (${left} à cocher)`:'Étape suivante';
+}
+function go(n){step=Math.max(0,Math.min(STEPS.length-1,n));sel='';all=false;try{history.replaceState(null,'','#etape-'+(step+1))}catch{}draw();document.querySelector('.panel').scrollTop=0;scrollTo(0,0)}
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.w;sel=k;if(!all){done[k]=!done[k];save()}draw();document.querySelector(`#list [data-w=${k}]`).focus({preventScroll:true})});
+$('wires').addEventListener('click',e=>{const g=e.target.closest('.wire');if(!g)return;const k=g.dataset.w;sel=sel===k?'':k;draw();const w=W[k];if(sel)$('info').textContent=`Fil ${w[0]} : ${w[1]} → ${w[2]}. ${w[4]}`;const r=document.querySelector(`#list [data-w=${k}]`);if(r&&sel)r.scrollIntoView({block:'nearest'})});
+$('next').addEventListener('click',()=>{if(step<STEPS.length-1)go(step+1)});
+$('prev').addEventListener('click',()=>go(step-1));
+$('all').addEventListener('click',()=>{all=!all;sel='';draw();scrollTo(0,0)});
+const fromHash=()=>{const m=/^#etape-(\d+)$/.exec(location.hash);if(location.hash==='#schema'){all=true;draw()}else if(m)go(m[1]-1);else{const f=STEPS.findIndex(s=>s.w.some(k=>!done[k]));go(Object.values(done).some(Boolean)?(f<0?STEPS.length-1:f):0)}};
+addEventListener('hashchange',fromHash);fromHash();
+}</script></body></html>
